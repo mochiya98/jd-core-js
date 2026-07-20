@@ -1,0 +1,33 @@
+{
+  "name": "jd-core-js-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser UI",
+  "type": "module",
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "rspack build",
+    "dev": "rspack serve",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "check": "yarn typecheck && yarn test && yarn build"
+  },
+  "dependencies": {
+    "@preact/signals": "2.9.4",
+    "@shikijs/langs": "4.3.1",
+    "@shikijs/themes": "4.3.1",
+    "fflate": "0.8.2",
+    "jd-core-typescript-port": "portal:..",
+    "preact": "10.29.7",
+    "shiki": "4.3.1"
+  },
+  "devDependencies": {
+    "@rspack/cli": "^2.1.4",
+    "@rspack/core": "2.1.4",
+    "@rspack/dev-server": "2.1.0",
+    "typescript": "5.8.3"
+  }
+}

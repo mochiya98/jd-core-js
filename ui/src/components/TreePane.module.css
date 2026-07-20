@@ -1,0 +1,184 @@
+.pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.treeScroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 6px 0 18px;
+  container-type: inline-size;
+  overscroll-behavior: none;
+}
+
+.tree,
+.group {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: max-content;
+}
+
+.rootItem {
+  min-width: max-content;
+}
+
+.row {
+  display: flex;
+  height: 27px;
+  min-width: 100%;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.row:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.rootRow {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  width: 100cqi;
+  min-width: 100cqi;
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.classRow {
+  color: #d0d0d0;
+}
+
+.errorRow {
+  color: var(--danger);
+}
+
+.collapseArea,
+.selectArea {
+  align-self: stretch;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--mono);
+}
+
+.collapseArea {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  color: var(--text-faint);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.collapseArea:disabled {
+  cursor: default;
+}
+
+.collapseArea:disabled .chevron {
+  visibility: hidden;
+}
+
+.chevron {
+  display: grid;
+  width: 14px;
+  height: 18px;
+  flex: 0 0 14px;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 100ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.selectArea {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 5px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.rootRow .selectArea {
+  padding-right: 5px;
+}
+
+.nodeLabel {
+  min-width: 0;
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unloadButton {
+  position: sticky;
+  right: 0;
+  display: grid;
+  width: 26px;
+  height: 22px;
+  flex: 0 0 26px;
+  padding: 0 4px 0 0;
+  margin-left: auto;
+  place-items: center;
+  color: var(--text-faint);
+  background: var(--surface);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rootRow:hover .unloadButton {
+  background: var(--surface-hover);
+}
+
+.unloadButton:hover {
+  color: var(--text);
+  background: var(--surface-raised) !important;
+}
+
+.selectArea:focus-visible,
+.collapseArea:focus-visible,
+.unloadButton:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+.miniSpinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

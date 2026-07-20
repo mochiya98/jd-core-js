@@ -1,0 +1,32 @@
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.symbolIcon {
+  fill: currentColor;
+  stroke: none;
+}
+
+.classIcon {
+  color: #ee9d28;
+}
+
+.fieldIcon {
+  color: #75beff;
+}
+
+.errorIcon {
+  color: var(--danger);
+}
+
+.constructorIcon,
+.methodIcon {
+  color: #b180d7;
+}

@@ -1,0 +1,388 @@
+.pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--background);
+}
+
+.tabs {
+  display: flex;
+  height: 39px;
+  min-height: 39px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs:empty::after {
+  width: 100%;
+  content: "";
+}
+
+.tab {
+  display: flex;
+  min-width: 140px;
+  max-width: 240px;
+  align-items: stretch;
+  color: var(--text-muted);
+  background: #141414;
+  border-right: 1px solid var(--border);
+  border-top: 2px solid transparent;
+}
+
+.activeTab {
+  color: var(--text);
+  background: var(--background);
+  border-top-color: var(--accent-strong);
+}
+
+.tabLabel {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px 0 12px;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tabTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabSpinner {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.closeTab {
+  width: 28px;
+  padding: 0;
+  color: var(--text-faint);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 17px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.closeTab:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.tabLabel:focus-visible,
+.closeTab:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+
+.editor {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) 25px;
+}
+
+.code,
+.hexViewer {
+  min-width: 0;
+  min-height: 0;
+  padding: 22px 26px 80px;
+  margin: 0;
+  overflow: auto;
+  color: #dedede;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 1.7%) 1px, transparent 1px) 0 0 / 4ch 100%,
+    var(--background);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.62;
+  outline: none;
+  tab-size: 2;
+}
+
+.code:focus-visible,
+.hexViewer:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+
+.plainCode,
+.highlightedCode {
+  min-width: max-content;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+
+.highlightedCode :global(.shiki) {
+  min-width: max-content;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  background-color: inherit !important;
+  font: inherit !important;
+}
+
+.highlightedCode :global(.shiki code) {
+  display: block;
+  font: inherit !important;
+  line-height: 0;
+}
+
+.plainLine,
+.highlightedCode :global(.line) {
+  position: relative;
+  width: 100%;
+  min-width: max-content;
+  padding-left: 2ch;
+  line-height: 1.62;
+}
+
+.plainLine {
+  display: inline-block;
+}
+
+.highlightedCode :global(.line) {
+  display: block;
+}
+
+.plainLine::before,
+.highlightedCode :global(.line)::before {
+  display: inline-block;
+  min-width: 4ch;
+  margin-right: 2ch;
+  color: var(--text-faint);
+  content: attr(data-line);
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.plainLine:empty::after {
+  content: " ";
+}
+
+.foldedLine {
+  display: none !important;
+}
+
+.foldToggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 1.7ch;
+  height: 1.62em;
+  padding: 0;
+  place-items: center;
+  color: var(--text-faint);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.foldToggle::before {
+  display: grid;
+  width: 14px;
+  height: 18px;
+  place-items: center;
+  content: "›";
+  font-size: 17px;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 100ms ease;
+}
+
+.foldToggle[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.foldToggle:hover {
+  color: var(--text);
+}
+
+.foldToggle:focus-visible {
+  color: var(--text);
+  outline: 1px solid var(--accent-strong);
+  outline-offset: -1px;
+}
+
+.foldPlaceholder {
+  color: var(--text-faint);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.plainLine.revealedLine,
+.highlightedCode :global(.line).revealedLine {
+  animation: revealLine 1200ms ease-out;
+}
+
+.hexViewer {
+  display: block;
+  white-space: pre;
+}
+
+.statusBar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 10px 0 12px;
+  overflow: hidden;
+  color: var(--text-faint);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.statusBar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusBar span:last-child {
+  text-align: right;
+}
+
+.empty,
+.loading,
+.error {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  flex-direction: column;
+}
+
+.emptyMark {
+  display: block;
+  width: 72px;
+  height: 72px;
+  padding: 7px;
+  border: 1px solid rgb(117 183 255 / 25%);
+  border-radius: 20px;
+}
+
+.empty h2 {
+  margin: 20px 0 6px;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.empty button {
+  padding: 8px 13px;
+  margin-top: 18px;
+  color: #ffffff;
+  background: var(--accent-strong);
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.loading {
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.loading strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.loading span:last-child:not(.spinner) {
+  max-width: 420px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+.error {
+  gap: 12px;
+  color: var(--danger);
+}
+
+.error strong {
+  font-size: 14px;
+}
+
+.error code {
+  display: block;
+  max-width: 720px;
+  padding: 12px 14px;
+  overflow: auto;
+  color: #ffb4ad;
+  background: rgb(255 123 114 / 7%);
+  border: 1px solid rgb(255 123 114 / 20%);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+@keyframes revealLine {
+  0%,
+  72% {
+    background: rgb(49 145 255 / 16%);
+    box-shadow: inset 2px 0 0 var(--accent-strong);
+  }
+
+  100% {
+    background: transparent;
+    box-shadow: inset 2px 0 0 transparent;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "packageIdentity": {
+    "name": "jd-core-typescript-port",
+    "packageBasename": "jd-core-typescript-port",
+    "umdGlobalName": "JDCore",
+    "sourceEntryPoint": "src/index.ts"
+  },
+  "publicExports": {
+    "runtime": [
+      "ClassFileToJavaSourceDecompiler",
+      "LoaderException",
+      "Message",
+      "PrinterDeclarationType",
+      "PrinterMarkerType",
+      "UNKNOWN_LINE_NUMBER"
+    ],
+    "types": [
+      "Decompiler",
+      "DecompilerConfiguration",
+      "Loader",
+      "Printer",
+      "Processor"
+    ]
+  },
+  "packageConditions": {
+    "types": "./dist/types/index.d.ts",
+    "import": "./dist/esm/index.js",
+    "require": "./dist/jd-core-typescript-port.cjs"
+  },
+  "secondaryExports": {
+    "./min": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm-min/index.js",
+      "require": "./dist/jd-core-typescript-port.min.cjs"
+    },
+    "./esm-bundle": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/jd-core-typescript-port.esm.js"
+    },
+    "./esm-bundle/min": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/jd-core-typescript-port.esm.min.js"
+    },
+    "./umd": "./dist/jd-core-typescript-port.umd.js",
+    "./umd/min": "./dist/jd-core-typescript-port.umd.min.js",
+    "./package.json": "./package.json"
+  },
+  "javascriptArtifactMatrix": [
+    {
+      "consumerForm": "esm-module-tree",
+      "regular": "dist/esm/",
+      "minified": "dist/esm-min/"
+    },
+    {
+      "consumerForm": "esm-single-file",
+      "regular": "dist/jd-core-typescript-port.esm.js",
+      "minified": "dist/jd-core-typescript-port.esm.min.js"
+    },
+    {
+      "consumerForm": "commonjs-single-file",
+      "regular": "dist/jd-core-typescript-port.cjs",
+      "minified": "dist/jd-core-typescript-port.min.cjs"
+    },
+    {
+      "consumerForm": "umd-single-file",
+      "regular": "dist/jd-core-typescript-port.umd.js",
+      "minified": "dist/jd-core-typescript-port.umd.min.js"
+    }
+  ],
+  "declarationRoot": "dist/types/",
+  "inventoryTransitions": {
+    "sourceInventory": [],
+    "testInventory": []
+  },
+  "representationDifferences": []
+}

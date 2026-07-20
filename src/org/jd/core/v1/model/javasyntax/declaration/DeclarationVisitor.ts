@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) 2008-2019 Emmanuel Dupuy.
+ * This project is distributed under the GPLv3 license.
+ * This is a Copyleft license that gives the user the right to use,
+ * copy and modify the code freely for non-commercial purposes.
+ */
+
+import type { Declaration } from "./Declaration.ts";
+
+export interface DeclarationVisitor<
+  AnnotationDeclarationValue extends Declaration = Declaration,
+  ArrayVariableInitializerValue extends Declaration = Declaration,
+  BodyDeclarationValue extends Declaration = Declaration,
+  ClassDeclarationValue extends Declaration = Declaration,
+  ConstructorDeclarationValue extends Declaration = Declaration,
+  EnumDeclarationValue extends Declaration = Declaration,
+  EnumDeclarationConstantValue extends Declaration = Declaration,
+  ExpressionVariableInitializerValue extends Declaration = Declaration,
+  FieldDeclarationValue extends Declaration = Declaration,
+  FieldDeclaratorValue extends Declaration = Declaration,
+  FieldDeclaratorsValue extends Declaration = Declaration,
+  FormalParameterValue extends Declaration = Declaration,
+  FormalParametersValue extends Declaration = Declaration,
+  InstanceInitializerDeclarationValue extends Declaration = Declaration,
+  InterfaceDeclarationValue extends Declaration = Declaration,
+  LocalVariableDeclarationValue extends Declaration = Declaration,
+  LocalVariableDeclaratorValue extends Declaration = Declaration,
+  LocalVariableDeclaratorsValue extends Declaration = Declaration,
+  MethodDeclarationValue extends Declaration = Declaration,
+  MemberDeclarationsValue extends Declaration = Declaration,
+  ModuleDeclarationValue extends Declaration = Declaration,
+  StaticInitializerDeclarationValue extends Declaration = Declaration,
+  TypeDeclarationsValue extends Declaration = Declaration,
+> {
+  visitAnnotationDeclaration(declaration: AnnotationDeclarationValue): void;
+  visitArrayVariableInitializer(
+    declaration: ArrayVariableInitializerValue,
+  ): void;
+  visitBodyDeclaration(declaration: BodyDeclarationValue): void;
+  visitClassDeclaration(declaration: ClassDeclarationValue): void;
+  visitConstructorDeclaration(declaration: ConstructorDeclarationValue): void;
+  visitEnumDeclaration(declaration: EnumDeclarationValue): void;
+  visitEnumDeclarationConstant(
+    declaration: EnumDeclarationConstantValue,
+  ): void;
+  visitExpressionVariableInitializer(
+    declaration: ExpressionVariableInitializerValue,
+  ): void;
+  visitFieldDeclaration(declaration: FieldDeclarationValue): void;
+  visitFieldDeclarator(declaration: FieldDeclaratorValue): void;
+  visitFieldDeclarators(declarations: FieldDeclaratorsValue): void;
+  visitFormalParameter(declaration: FormalParameterValue): void;
+  visitFormalParameters(declarations: FormalParametersValue): void;
+  visitInstanceInitializerDeclaration(
+    declaration: InstanceInitializerDeclarationValue,
+  ): void;
+  visitInterfaceDeclaration(declaration: InterfaceDeclarationValue): void;
+  visitLocalVariableDeclaration(
+    declaration: LocalVariableDeclarationValue,
+  ): void;
+  visitLocalVariableDeclarator(
+    declarator: LocalVariableDeclaratorValue,
+  ): void;
+  visitLocalVariableDeclarators(
+    declarators: LocalVariableDeclaratorsValue,
+  ): void;
+  visitMethodDeclaration(declaration: MethodDeclarationValue): void;
+  visitMemberDeclarations(declarations: MemberDeclarationsValue): void;
+  visitModuleDeclaration(declaration: ModuleDeclarationValue): void;
+  visitStaticInitializerDeclaration(
+    declaration: StaticInitializerDeclarationValue,
+  ): void;
+  visitTypeDeclarations(declarations: TypeDeclarationsValue): void;
+}

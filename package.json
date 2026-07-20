@@ -1,0 +1,60 @@
+{
+  "name": "jd-core-js",
+  "version": "0.0.1",
+  "description": "A pure JavaScript port of jd-core",
+  "author": "Yukimasa Funaoka <yukimasafunaoka@gmail.com> (http://github.com/mochiya98)",
+  "type": "module",
+  "types": "./dist/types/index.d.ts",
+  "main": "./dist/jd-core-typescript-port.cjs",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/jd-core-typescript-port.cjs"
+    },
+    "./min": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm-min/index.js",
+      "require": "./dist/jd-core-typescript-port.min.cjs"
+    },
+    "./esm-bundle": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/jd-core-typescript-port.esm.js"
+    },
+    "./esm-bundle/min": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/jd-core-typescript-port.esm.min.js"
+    },
+    "./umd": "./dist/jd-core-typescript-port.umd.js",
+    "./umd/min": "./dist/jd-core-typescript-port.umd.min.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "npm run test:contracts && npm run test:unit && npm run test:regression",
+    "test:contracts": "node --experimental-strip-types --experimental-test-isolation=none --test --test-concurrency=4 --test-reporter=dot \"test/contracts/**/*.test.ts\"",
+    "test:unit": "node --experimental-strip-types --experimental-test-isolation=none --test --test-concurrency=4 --test-reporter=dot \"test/unit/**/*.test.ts\"",
+    "test:regression": "node --experimental-strip-types --experimental-test-isolation=none --test --test-concurrency=4 --test-reporter=dot \"test/regression/**/*.test.ts\"",
+    "test:files": "node --experimental-strip-types --experimental-test-isolation=none --test --test-concurrency=4 --test-reporter=dot",
+    "test:watch": "node --experimental-strip-types --experimental-test-isolation=none --test --watch --test-reporter=dot \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "build": "rolldown -c && tsc -p tsconfig.release.json",
+    "build:js": "rolldown -c",
+    "build:types": "tsc -p tsconfig.release.json"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.17",
+    "rolldown": "1.2.0",
+    "typescript": "5.8.3"
+  },
+  "license": "GPL-3.0",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "packageManager": "yarn@4.17.1"
+}
