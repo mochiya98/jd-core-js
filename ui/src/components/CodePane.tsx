@@ -6,9 +6,10 @@ import {
   useState,
 } from "preact/hooks";
 
+import { ContextMenu } from "./ContextMenu.js";
 import { JdLogo } from "./JdLogo.js";
 import type { SourceFold } from "../decompiler/SourcePrinter.js";
-import type { SourceTab } from "../model/types.js";
+import type { ClassReference, SourceTab } from "../model/types.js";
 
 import styles from "./CodePane.module.css";
 
@@ -17,7 +18,17 @@ interface CodePaneProps {
   readonly activeTabId: string | null;
   readonly onActivate: (tabId: string) => void;
   readonly onClose: (tabId: string) => void;
+  readonly onCloseAll: () => void;
+  readonly onCloseOthers: (tabId: string) => void;
+  readonly onCopyRelativePath: (relativePath: string) => void;
+  readonly onExportDecompiledSource: (reference: ClassReference) => void;
   readonly onChooseFiles: () => void;
+}
+
+interface TabContextMenuState {
+  readonly tab: SourceTab;
+  readonly x: number;
+  readonly y: number;
 }
 
 interface HighlightedCodeProps {
@@ -398,8 +409,15 @@ export function CodePane({
   activeTabId,
   onActivate,
   onClose,
+  onCloseAll,
+  onCloseOthers,
+  onCopyRelativePath,
+  onExportDecompiledSource,
   onChooseFiles,
 }: CodePaneProps) {
+  const [contextMenu, setContextMenu] = useState<TabContextMenuState | null>(
+    null,
+  );
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? null;
   const highlighting =
     activeTab?.status === "loading" &&
@@ -416,6 +434,11 @@ export function CodePane({
               class={`${styles.tab} ${active ? styles.activeTab : ""}`}
               role="presentation"
               title={tab.subtitle}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setContextMenu({ tab, x: event.clientX, y: event.clientY });
+              }}
             >
               <button
                 type="button"
@@ -491,6 +514,44 @@ export function CodePane({
             <span>{activeTab.statusText}</span>
           </footer>
         </div>
+      )}
+      {contextMenu === null ? null : (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: "Close",
+              onSelect: () => onClose(contextMenu.tab.id),
+            },
+            {
+              label: "Close All",
+              onSelect: onCloseAll,
+            },
+            {
+              label: "Close Others",
+              disabled: tabs.length <= 1,
+              onSelect: () => onCloseOthers(contextMenu.tab.id),
+            },
+            {
+              label: "Copy Relative Path",
+              separatorBefore: true,
+              onSelect: () =>
+                onCopyRelativePath(contextMenu.tab.relativePath),
+            },
+            {
+              label: "Export Decompiled Source",
+              disabled: contextMenu.tab.classReference === null,
+              onSelect: () => {
+                const reference = contextMenu.tab.classReference;
+                if (reference !== null) {
+                  onExportDecompiledSource(reference);
+                }
+              },
+            },
+          ]}
+        />
       )}
     </section>
   );

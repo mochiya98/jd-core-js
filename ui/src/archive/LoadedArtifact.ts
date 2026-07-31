@@ -17,6 +17,11 @@ import type {
   LoadedArtifact,
   TreeNode,
 } from "../model/types.js";
+import {
+  appendRelativePath,
+  classSourceRelativePath,
+  normalizeRelativePath,
+} from "../model/RelativePath.js";
 
 interface MutableDirectory {
   readonly name: string;
@@ -92,6 +97,7 @@ function memberNodes(
   metadataReference: ClassReference,
   sourceReference: ClassReference,
   resolveClass: ClassResolver,
+  parentRelativePath: string,
 ): readonly TreeNode[] {
   try {
     const metadata = metadataReference.loadMetadata();
@@ -120,6 +126,7 @@ function memberNodes(
           sourceReference,
           resolveClass,
           innerClass.simpleName,
+          appendRelativePath(parentRelativePath, innerClass.simpleName),
         ),
       );
     }
@@ -128,10 +135,12 @@ function memberNodes(
       if ((field.accessFlags & ACC_SYNTHETIC) !== 0) {
         continue;
       }
+      const label = `${field.name} : ${field.type}`;
       nodes.push({
         id: `${metadataReference.id}:field:${index}:${field.name}`,
-        label: `${field.name} : ${field.type}`,
+        label,
         kind: "field",
+        relativePath: appendRelativePath(parentRelativePath, label),
         details: field.descriptor,
         classReference: sourceReference,
         sourceTarget: {
@@ -160,10 +169,12 @@ function memberNodes(
         constructor,
       );
       if (constructor) {
+        const label = `${declarationSimpleName(metadata)}(${parameterTypes.join(", ")})`;
         nodes.push({
           id: `${metadataReference.id}:constructor:${index}:${method.descriptor}`,
-          label: `${declarationSimpleName(metadata)}(${parameterTypes.join(", ")})`,
+          label,
           kind: "constructor",
+          relativePath: appendRelativePath(parentRelativePath, label),
           details: method.descriptor,
           classReference: sourceReference,
           sourceTarget: {
@@ -173,10 +184,12 @@ function memberNodes(
           },
         });
       } else {
+        const label = `${method.name}(${parameterTypes.join(", ")}) : ${method.returnType}`;
         nodes.push({
           id: `${metadataReference.id}:method:${index}:${method.name}`,
-          label: `${method.name}(${parameterTypes.join(", ")}) : ${method.returnType}`,
+          label,
           kind: "method",
+          relativePath: appendRelativePath(parentRelativePath, label),
           details: method.descriptor,
           classReference: sourceReference,
           sourceTarget: {
@@ -196,6 +209,10 @@ function memberNodes(
         id: `${metadataReference.id}:metadata-error`,
         label: errorMessage(error),
         kind: "error",
+        relativePath: appendRelativePath(
+          parentRelativePath,
+          errorMessage(error),
+        ),
       },
     ];
   }
@@ -207,11 +224,16 @@ function classNode(
   sourceReference: ClassReference = metadataReference,
   resolveClass: ClassResolver = () => undefined,
   label: string = metadataReference.displayName,
+  relativePath: string = appendRelativePath(
+    classSourceRelativePath(sourceReference),
+    label,
+  ),
 ): TreeNode {
   return {
     id: `${metadataReference.id}:class-node:source:${sourceReference.id}`,
     label,
     kind: "class",
+    relativePath,
     details: metadataReference.internalName,
     defaultExpanded,
     classReference: sourceReference,
@@ -220,7 +242,12 @@ function classNode(
       internalName: metadataReference.internalName,
     },
     loadChildren: async () =>
-      memberNodes(metadataReference, sourceReference, resolveClass),
+      memberNodes(
+        metadataReference,
+        sourceReference,
+        resolveClass,
+        relativePath,
+      ),
   };
 }
 
@@ -434,6 +461,7 @@ function compactDirectory(node: TreeNode): TreeNode {
   }
 
   let label = node.label;
+  let relativePath = node.relativePath ?? node.label;
   let children: readonly TreeNode[] = (node.children ?? []).map(compactDirectory);
 
   while (
@@ -444,12 +472,14 @@ function compactDirectory(node: TreeNode): TreeNode {
   ) {
     const child = children[0]!;
     label = `${label}.${child.label}`;
+    relativePath = child.relativePath ?? relativePath;
     children = child.children ?? [];
   }
 
   return {
     ...node,
     label,
+    relativePath,
     children,
   };
 }
@@ -469,6 +499,7 @@ function finalizeDirectory(
     id: `${artifactId}:directory:${directory.path}`,
     label: directory.name,
     kind: "directory",
+    relativePath: normalizeRelativePath(directory.path),
     children,
   });
 }
@@ -637,6 +668,10 @@ function createArchiveArtifact(
       id: `${fileReference.id}:node`,
       label: leafName,
       kind: "file",
+      relativePath:
+        classReference === undefined
+          ? normalizeRelativePath(fileReference.entryPath)
+          : classSourceRelativePath(classReference),
       details: `${formatByteLength(entry.uncompressedSize)} · ${normalizedPath}`,
       children,
       fileReference,
@@ -685,6 +720,7 @@ function createArchiveArtifact(
       id: `${artifactId}:root`,
       label: name,
       kind: "artifact",
+      relativePath: normalizeRelativePath(name),
       details: `${formatByteLength(bytes.length)} · ${topLevelClasses.length.toLocaleString()} classes`,
       defaultExpanded: true,
       children: rootChildren,
@@ -726,6 +762,7 @@ function createClassArtifact(
       id: `${artifactId}:root`,
       label: name,
       kind: "artifact",
+      relativePath: classSourceRelativePath(reference),
       details: `${formatByteLength(bytes.length)} · Java class ${metadata.majorVersion}.${metadata.minorVersion}`,
       defaultExpanded: true,
       children: [classNode(reference, true)],
@@ -758,6 +795,7 @@ function createFileArtifact(
       id: `${artifactId}:root`,
       label: name,
       kind: "artifact",
+      relativePath: normalizeRelativePath(reference.entryPath),
       details: formatByteLength(bytes.length),
       fileReference: reference,
     },

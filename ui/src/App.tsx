@@ -77,11 +77,21 @@ export function App() {
         artifacts={artifacts}
         tabs={tabs}
         activeTabId={workspace.activeTabId.value}
-        onOpenClass={(reference, target) => workspace.openClass(reference, target)}
+        onOpenClass={(reference, target, relativePath) =>
+          workspace.openClass(reference, target, relativePath)
+        }
         onOpenFile={(reference) => workspace.openFile(reference)}
         onUnloadArtifact={(artifactId) => workspace.removeArtifact(artifactId)}
         onActivateTab={(tabId) => workspace.activateTab(tabId)}
         onCloseTab={(tabId) => workspace.closeTab(tabId)}
+        onCloseAllTabs={() => workspace.closeAllTabs()}
+        onCloseOtherTabs={(tabId) => workspace.closeOtherTabs(tabId)}
+        onCopyRelativePath={(relativePath) => {
+          void workspace.copyRelativePath(relativePath);
+        }}
+        onExportDecompiledSource={(reference) => {
+          void workspace.exportDecompiledSource(reference);
+        }}
         onChooseFiles={chooseFiles}
       />
 

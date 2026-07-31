@@ -19,11 +19,16 @@ interface ApplicationWorkspaceProps {
   readonly onOpenClass: (
     reference: ClassReference,
     target: SourceTarget,
+    relativePath: string,
   ) => void;
   readonly onOpenFile: (reference: FileReference) => void;
   readonly onUnloadArtifact: (artifactId: string) => void;
   readonly onActivateTab: (tabId: string) => void;
   readonly onCloseTab: (tabId: string) => void;
+  readonly onCloseAllTabs: () => void;
+  readonly onCloseOtherTabs: (tabId: string) => void;
+  readonly onCopyRelativePath: (relativePath: string) => void;
+  readonly onExportDecompiledSource: (reference: ClassReference) => void;
   readonly onChooseFiles: () => void;
 }
 
@@ -36,6 +41,10 @@ export function ApplicationWorkspace({
   onUnloadArtifact,
   onActivateTab,
   onCloseTab,
+  onCloseAllTabs,
+  onCloseOtherTabs,
+  onCopyRelativePath,
+  onExportDecompiledSource,
   onChooseFiles,
 }: ApplicationWorkspaceProps) {
   const treeWidth = useSignal(320);
@@ -72,6 +81,8 @@ export function ApplicationWorkspace({
         onOpenClass={onOpenClass}
         onOpenFile={onOpenFile}
         onUnloadArtifact={onUnloadArtifact}
+        onCopyRelativePath={onCopyRelativePath}
+        onExportDecompiledSource={onExportDecompiledSource}
       />
       <div
         class={styles.treeResizeHandle}
@@ -83,6 +94,10 @@ export function ApplicationWorkspace({
         activeTabId={activeTabId}
         onActivate={onActivateTab}
         onClose={onCloseTab}
+        onCloseAll={onCloseAllTabs}
+        onCloseOthers={onCloseOtherTabs}
+        onCopyRelativePath={onCopyRelativePath}
+        onExportDecompiledSource={onExportDecompiledSource}
         onChooseFiles={onChooseFiles}
       />
     </main>

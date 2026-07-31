@@ -26,6 +26,10 @@ import type {
   SourceTab,
   SourceTarget,
 } from "./types.js";
+import {
+  normalizeRelativePath,
+  sourceTargetRelativePath,
+} from "./RelativePath.js";
 
 export interface WorkspaceNotice {
   readonly kind: "error" | "info";
@@ -210,12 +214,16 @@ function uniquePath(
   return `${base}-${index}${extension}`;
 }
 
-function downloadBytes(bytes: Uint8Array, fileName: string): void {
+function downloadBytes(
+  bytes: Uint8Array,
+  fileName: string,
+  mediaType = "application/octet-stream",
+): void {
   const data = bytes.buffer.slice(
     bytes.byteOffset,
     bytes.byteOffset + bytes.byteLength,
   ) as ArrayBuffer;
-  const url = URL.createObjectURL(new Blob([data], { type: "application/zip" }));
+  const url = URL.createObjectURL(new Blob([data], { type: mediaType }));
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = fileName;
@@ -224,6 +232,31 @@ function downloadBytes(bytes: Uint8Array, fileName: string): void {
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+async function writeClipboardText(value: string): Promise<void> {
+  if (navigator.clipboard?.writeText !== undefined) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Fall through to the legacy copy path for restricted browser contexts.
+    }
+  }
+
+  const input = document.createElement("textarea");
+  input.value = value;
+  input.readOnly = true;
+  input.style.position = "fixed";
+  input.style.left = "-10000px";
+  input.style.top = "0";
+  document.body.append(input);
+  input.select();
+  const copied = document.execCommand("copy");
+  input.remove();
+  if (!copied) {
+    throw new Error("The browser did not permit clipboard access.");
+  }
 }
 
 export class WorkspaceStore {
@@ -297,6 +330,7 @@ export class WorkspaceStore {
       kind: "class",
       internalName: reference.internalName,
     },
+    relativePath: string = sourceTargetRelativePath(reference, target),
   ): void {
     const requestId = ++this.revealRequestId;
     const existing = this.tabs.value.find((tab) => tab.id === reference.id);
@@ -313,6 +347,7 @@ export class WorkspaceStore {
                 revealTarget: target,
                 revealLine: line,
                 revealRequestId: requestId,
+                relativePath,
               }
             : tab,
         );
@@ -327,6 +362,7 @@ export class WorkspaceStore {
       classReference: reference,
       title: `${reference.displayName}.java`,
       subtitle: reference.entryPath,
+      relativePath,
       status: "loading",
       statusText: "Queued for decompilation…",
       contentKind: "text",
@@ -402,6 +438,7 @@ export class WorkspaceStore {
       classReference: null,
       title: reference.displayName,
       subtitle: reference.entryPath,
+      relativePath: normalizeRelativePath(reference.entryPath),
       status: "loading",
       statusText: "Reading file…",
       contentKind: "text",
@@ -504,6 +541,67 @@ export class WorkspaceStore {
       this.tabs.value = remaining;
       this.activeTabId.value = nextActive;
     });
+  }
+
+  public closeAllTabs(): void {
+    if (this.tabs.value.length === 0) {
+      return;
+    }
+    batch(() => {
+      this.tabs.value = [];
+      this.activeTabId.value = null;
+    });
+  }
+
+  public closeOtherTabs(tabId: string): void {
+    const tab = this.tabs.value.find((candidate) => candidate.id === tabId);
+    if (tab === undefined || this.tabs.value.length <= 1) {
+      return;
+    }
+    batch(() => {
+      this.tabs.value = [tab];
+      this.activeTabId.value = tab.id;
+    });
+  }
+
+  public async copyRelativePath(relativePath: string): Promise<void> {
+    const path = normalizeRelativePath(relativePath);
+    try {
+      await writeClipboardText(path);
+      this.notice.value = {
+        kind: "info",
+        message: `Copied relative path: ${path}`,
+      };
+    } catch (error) {
+      this.notice.value = {
+        kind: "error",
+        message: `Unable to copy relative path: ${errorMessage(error)}`,
+      };
+    }
+  }
+
+  public async exportDecompiledSource(
+    reference: ClassReference,
+  ): Promise<void> {
+    try {
+      const result = await this.getDecompiledSource(reference);
+      const sourcePath = sourceEntryPath(reference);
+      const fileName = sourcePath.split("/").at(-1) ?? "source.java";
+      downloadBytes(
+        strToU8(result.source),
+        fileName,
+        "text/x-java-source;charset=utf-8",
+      );
+      this.notice.value = {
+        kind: "info",
+        message: `Exported decompiled source: ${fileName}`,
+      };
+    } catch (error) {
+      this.notice.value = {
+        kind: "error",
+        message: `Unable to export decompiled source: ${errorMessage(error)}`,
+      };
+    }
   }
 
   public removeArtifact(artifactId: string): void {
@@ -609,7 +707,7 @@ export class WorkspaceStore {
         artifacts.length === 1
           ? `${artifactFolderName(artifacts[0]!.name)}-decompiled.zip`
           : "decompiled-sources.zip";
-      downloadBytes(archiveBytes, fileName);
+      downloadBytes(archiveBytes, fileName, "application/zip");
 
       const sourceCount = work.length - failures.length;
       this.notice.value = {

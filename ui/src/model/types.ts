@@ -75,6 +75,7 @@ export interface TreeNode {
   readonly id: string;
   readonly label: string;
   readonly kind: TreeNodeKind;
+  readonly relativePath?: string;
   readonly details?: string;
   readonly defaultExpanded?: boolean;
   readonly children?: readonly TreeNode[];
@@ -108,6 +109,7 @@ export interface SourceTab {
   readonly classReference: ClassReference | null;
   readonly title: string;
   readonly subtitle: string;
+  readonly relativePath: string;
   readonly status: SourceTabStatus;
   readonly statusText: string;
   readonly contentKind: SourceTabContentKind;

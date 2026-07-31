@@ -1,6 +1,7 @@
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 
+import { ContextMenu } from "./ContextMenu.js";
 import { NodeIcon } from "./NodeIcon.js";
 import type {
   ClassReference,
@@ -17,9 +18,12 @@ interface TreePaneProps {
   readonly onOpenClass: (
     reference: ClassReference,
     target: SourceTarget,
+    relativePath: string,
   ) => void;
   readonly onOpenFile: (reference: FileReference) => void;
   readonly onUnloadArtifact: (artifactId: string) => void;
+  readonly onCopyRelativePath: (relativePath: string) => void;
+  readonly onExportDecompiledSource: (reference: ClassReference) => void;
 }
 
 interface TreeNodeViewProps {
@@ -29,9 +33,21 @@ interface TreeNodeViewProps {
   readonly onOpenClass: (
     reference: ClassReference,
     target: SourceTarget,
+    relativePath: string,
   ) => void;
   readonly onOpenFile: (reference: FileReference) => void;
   readonly onUnloadArtifact: (artifactId: string) => void;
+  readonly onShowContextMenu: (
+    node: TreeNode,
+    x: number,
+    y: number,
+  ) => void;
+}
+
+interface TreeContextMenuState {
+  readonly node: TreeNode;
+  readonly x: number;
+  readonly y: number;
 }
 
 function errorNode(node: TreeNode, error: unknown): TreeNode {
@@ -49,6 +65,7 @@ function TreeNodeView({
   onOpenClass,
   onOpenFile,
   onUnloadArtifact,
+  onShowContextMenu,
 }: TreeNodeViewProps) {
   const expanded = useSignal(node.defaultExpanded ?? false);
   const children = useSignal<readonly TreeNode[]>(node.children ?? []);
@@ -101,6 +118,7 @@ function TreeNodeView({
           kind: "class",
           internalName: node.classReference.internalName,
         },
+        node.relativePath ?? node.classReference.entryPath,
       );
     } else if (node.fileReference !== undefined) {
       onOpenFile(node.fileReference);
@@ -123,7 +141,15 @@ function TreeNodeView({
       role="treeitem"
       aria-expanded={canExpand ? expanded.value : undefined}
     >
-      <div class={rowClass} title={node.details ?? node.label}>
+      <div
+        class={rowClass}
+        title={node.details ?? node.label}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onShowContextMenu(node, event.clientX, event.clientY);
+        }}
+      >
         <button
           type="button"
           class={styles.collapseArea}
@@ -181,6 +207,7 @@ function TreeNodeView({
               onOpenClass={onOpenClass}
               onOpenFile={onOpenFile}
               onUnloadArtifact={onUnloadArtifact}
+              onShowContextMenu={onShowContextMenu}
             />
           ))}
         </ul>
@@ -194,26 +221,63 @@ export function TreePane({
   onOpenClass,
   onOpenFile,
   onUnloadArtifact,
+  onCopyRelativePath,
+  onExportDecompiledSource,
 }: TreePaneProps) {
+  const [contextMenu, setContextMenu] = useState<TreeContextMenuState | null>(
+    null,
+  );
+
   return (
-    <aside class={styles.pane} aria-label="Loaded files">
-      <div class={styles.treeScroll}>
-        {artifacts.length > 0 ? (
-          <ul class={styles.tree} role="tree" aria-label="File structure">
-            {artifacts.map((artifact) => (
-              <TreeNodeView
-                key={artifact.id}
-                node={artifact.root}
-                depth={0}
-                artifactId={artifact.id}
-                onOpenClass={onOpenClass}
-                onOpenFile={onOpenFile}
-                onUnloadArtifact={onUnloadArtifact}
-              />
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    </aside>
+    <>
+      <aside class={styles.pane} aria-label="Loaded files">
+        <div class={styles.treeScroll}>
+          {artifacts.length > 0 ? (
+            <ul class={styles.tree} role="tree" aria-label="File structure">
+              {artifacts.map((artifact) => (
+                <TreeNodeView
+                  key={artifact.id}
+                  node={artifact.root}
+                  depth={0}
+                  artifactId={artifact.id}
+                  onOpenClass={onOpenClass}
+                  onOpenFile={onOpenFile}
+                  onUnloadArtifact={onUnloadArtifact}
+                  onShowContextMenu={(node, x, y) => {
+                    setContextMenu({ node, x, y });
+                  }}
+                />
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </aside>
+      {contextMenu === null ? null : (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: "Copy Relative Path",
+              onSelect: () =>
+                onCopyRelativePath(
+                  contextMenu.node.relativePath ?? contextMenu.node.label,
+                ),
+            },
+            {
+              label: "Export Decompiled Source",
+              disabled: contextMenu.node.classReference === undefined,
+              onSelect: () => {
+                const reference = contextMenu.node.classReference;
+                if (reference !== undefined) {
+                  onExportDecompiledSource(reference);
+                }
+              },
+            },
+          ]}
+        />
+      )}
+    </>
   );
 }

@@ -164,7 +164,7 @@ export function ApplicationMenu({
       </div>
 
       <span class={styles.jdkVersion}>
-        jd-core-js v0.0.1 / OpenJDK: 26.0.1
+        jd-core-js v0.0.2 / OpenJDK: 26.0.1
       </span>
       <input
         ref={fileInput}

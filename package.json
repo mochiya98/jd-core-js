@@ -1,6 +1,6 @@
 {
   "name": "jd-core-js",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "A pure JavaScript port of jd-core",
   "author": "Yukimasa Funaoka <yukimasafunaoka@gmail.com> (http://github.com/mochiya98)",
   "type": "module",
